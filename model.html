@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model - 2025 RenCon Research Portal</title>
+    <style>
+        :root {
+            --notion-text: #37352f;
+            --notion-bg: #ffffff;
+            --notion-border: #e9e9e7;
+            --notion-tag-bg: #f1f1ef;
+            --accent: #2383e2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+            color: var(--notion-text);
+            background-color: var(--notion-bg);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { max-width: 800px; width: 100%; }
+
+        .breadcrumb { font-size: 0.9rem; color: #888; margin-bottom: 24px; }
+        .breadcrumb a { color: #888; text-decoration: none; }
+        .breadcrumb a:hover { color: var(--notion-text); text-decoration: underline; }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--notion-border);
+            padding-bottom: 20px;
+        }
+
+        h1 { font-size: 2.5rem; margin: 0 0 12px 0; font-weight: 700; }
+        h2 { font-size: 1.3rem; margin: 0 0 12px 0; }
+
+        .model-description { font-size: 1.05rem; margin-bottom: 16px; }
+
+        .tag {
+            background: var(--notion-tag-bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #666;
+            margin-right: 6px;
+            display: inline-block;
+        }
+
+        section { margin-bottom: 48px; }
+
+        .track-list { list-style: none; padding: 0; margin: 0; }
+        .track-item { padding: 12px 0; border-top: 1px solid var(--notion-border); }
+        .track-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; display: block; }
+        audio { width: 100%; height: 36px; outline: none; }
+
+        .notes { color: #555; }
+        .notes:empty::before { content: "아직 메모 없음"; color: #aaa; font-style: italic; }
+
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid var(--notion-border);
+            padding-top: 20px;
+            font-size: 0.95rem;
+        }
+        .pager a { color: var(--notion-text); text-decoration: none; }
+        .pager a:hover { text-decoration: underline; }
+        .pager .next { margin-left: auto; text-align: right; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            body { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="breadcrumb"><a href="index.html">🎹 2025 RenCon Online Auditions</a> / <span id="crumb-name"></span></div>
+    <div id="content"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+    const id = new URLSearchParams(location.search).get('id');
+    const idx = data.findIndex(m => m.id === id);
+    const content = document.getElementById('content');
+
+    if (idx === -1) {
+        content.innerHTML = `<header><h1>모델을 찾을 수 없음</h1>
+            <p><a href="index.html">← 전체 목록으로</a></p></header>`;
+    } else {
+        const model = data[idx];
+        const prev = data[idx - 1];
+        const next = data[idx + 1];
+
+        document.title = `${model.name} - 2025 RenCon Research Portal`;
+        document.getElementById('crumb-name').textContent = model.name;
+
+        const audioType = url => url.toLowerCase().endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
+
+        const tagsHtml = model.tags.map(tag => `<span class="tag">#${tag}</span>`).join('');
+        const tracksHtml = model.tracks.map(track => `
+            <li class="track-item">
+                <span class="track-name">${track.n}</span>
+                <audio controls preload="none">
+                    <source src="${track.url}" type="${audioType(track.url)}">
+                    Your browser does not support the audio element.
+                </audio>
+            </li>
+        `).join('');
+
+        content.innerHTML = `
+            <header>
+                <h1>📄 ${model.name}</h1>
+                <p class="model-description">${model.desc}</p>
+                <div class="tags">${tagsHtml}</div>
+            </header>
+
+            <section>
+                <h2>Submitted Performances</h2>
+                <ul class="track-list">${tracksHtml}</ul>
+            </section>
+
+            <section>
+                <h2>Research Notes</h2>
+                <div class="notes">${model.notes || ''}</div>
+            </section>
+
+            <nav class="pager">
+                ${prev ? `<a href="model.html?id=${prev.id}">← ${prev.name}</a>` : ''}
+                ${next ? `<a class="next" href="model.html?id=${next.id}">${next.name} →</a>` : ''}
+            </nav>
+        `;
+    }
+</script>
+
+</body>
+</html>
